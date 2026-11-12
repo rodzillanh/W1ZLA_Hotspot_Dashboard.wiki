@@ -50,6 +50,58 @@ all), so these lines simply don't appear on those card types; a field
 missing from your `/etc/mmdvmhost` (e.g. no `Location` set) just omits
 that piece rather than showing a placeholder.
 
+## D-STAR reflector link/unlink (ircDDBGateway)
+
+If a WPSD hotspot runs **ircDDBGateway** (WPSD's D-STAR reflector
+daemon) with its remote-control interface enabled, its card drawer gets
+a "D-STAR (ircDDBGateway)" section: your current reflector link, any
+secondary DExtra/DPlus/DCS/CCS clients, and buttons to link a new
+reflector or unlink an existing one — right from the dashboard, no SSH
+involved.
+
+This talks to ircDDBGateway's own remote-control protocol directly over
+plain UDP (the same port/password ircDDBGateway itself uses for its
+Windows/Android remote-control apps) — not SSH, and not a new port you
+need to open anywhere, since it's a request this app makes outward to
+the hotspot.
+
+To enable it for a hotspot:
+
+1. On the hotspot, confirm ircDDBGateway's remote control is on and note
+   its port/password:
+   ```bash
+   sudo grep -A2 -i remote /etc/ircddbgateway
+   ```
+   This should show `remoteEnabled=1`, a `remotePort` (WPSD's own
+   default is `54321`), and a `remotePassword`.
+2. In this dashboard's Settings → Hotspots, edit that WPSD hotspot and
+   check **"This node runs ircDDBGateway (D-Star)"**. Enter the port,
+   password, and the repeater callsign ircDDBGateway is configured with
+   (its own `repeaterCall1` — your callsign plus its D-STAR module
+   letter, entered as two separate boxes, e.g. `W1ZLA` + `D`).
+3. Click **Test connection** to confirm the dashboard can log in.
+
+Every reflector/callsign field in this feature (the Link form, Reflector
+Favorites, and this repeater-callsign setting) is entered as two small
+boxes — a name and a module letter — rather than one combined text field.
+That's deliberate: ircDDBGateway does no reformatting of what it's sent,
+so a reflector typed as `REF030C` instead of `REF030 C` (exactly one
+space before the module letter) fails silently. Splitting entry into two
+boxes removes that mistake entirely instead of asking you to remember
+the space.
+
+Once it's working, that Settings block collapses to a single "Show
+connection details" link so it doesn't clutter the drawer — click it any
+time to see or change the port/password/callsign again.
+
+A short list of reflectors you link often can be saved under Settings →
+Favorites → **Reflector Favorites**, and shows up as one-tap quick-link
+chips at the bottom of the D-STAR section — same idea as the Brandmeister
+Talkgroup Favorites chips.
+
+Only available for WPSD hotspots — ASL3 has no D-STAR concept, and
+openSPOT 4 has its own separate remote control (no SSH access at all).
+
 ## AllStarLink (ASL3) nodes
 ![AllStarLink (ASL3) nodes](images/hotspot-card-asl3.png)
 
@@ -147,11 +199,11 @@ via SSH; a protocol ceiling, not a bug.
 
 One optional card, shared by every ASL3 node that also runs a DVSwitch
 (Analog_Bridge) audio bridge — distinct from the DVSwitch mode on the
-**Fleet Activity** card above; that's just an activity count, this is a
+**Hotspot Activity** card above; that's just an activity count, this is a
 full status card. A **"Show:" picker** in the header switches between
 nodes if you have more than one — enabling DVSwitch on a second node adds
 it to that list, not a second card. Turn it on per node the same place as
-the Fleet Activity mode (Settings → Hotspots → edit the ASL3 node →
+the Hotspot Activity mode (Settings → Hotspots → edit the ASL3 node →
 "This node also runs DVSwitch (Analog_Bridge)"), then list one or more
 **bridge ports** (comma or newline separated — Analog_Bridge supports
 running multiple instances on one node, each identified by its own port).
@@ -183,7 +235,7 @@ Otherwise it shows:
   one-time log line from Analog_Bridge's own startup only if that live
   data isn't available.
 - **Sparkline** — a small recent-activity trend, reusing the same logged
-  data the Fleet Activity card's DVSwitch mode already writes.
+  data the Hotspot Activity card's DVSwitch mode already writes.
 - **Live RX/TX row** — a pulsing "W1ZLA → TG 603" style indicator for a
   transmission that's actually in progress right now, plus DMR master /
   D-Star link status. Unlike everything else on this card, this is
@@ -207,48 +259,47 @@ rather than guess.
 
 Its position is part of the same drag-and-drop **Card order** list as
 everything else (Settings → Hotspots) — one position for the whole card,
-same as Fleet Activity/ASL Favorites, not one per node.
+same as Hotspot Activity/ASL Favorites, not one per node.
 
-## ASL3 live audio-level VU meter
-![ASL3 live audio-level VU meter](images/hotspot-card-asl3.png)
+## ASL3 receiver meter and RX/TX lights
+![ASL3 receiver meter and RX/TX lights](images/hotspot-card-asl3.png)
 
-An optional, real (not synthetic) VU meter for ASL3 hotspot cards. WPSD/
-openSPOT4 cards already have one driven by RSSI/BER/dejitter telemetry —
-ASL3 has none of that (it's IAX2/Asterisk, not a radio modem), so this
-taps the node's own repeater audio directly instead.
+An optional live meter for ASL3 hotspot cards. WPSD/openSPOT4 cards
+already have one driven by RSSI/BER/dejitter telemetry; ASL3 has none of
+that (it's IAX2/Asterisk, not a radio modem), so this reads the radio
+interface directly instead. The card shows:
 
-**One-time setup per node**, run *on the node itself* over SSH:
+- **RX** lights while your radio is receiving a signal (COS).
+- **TX** lights while your radio is transmitting (PTT).
+- A meter of the received audio's deviation, with 3 kHz and 5 kHz marks
+  and an approximate kHz readout. It rests at zero when nothing is being
+  received, and it only measures what your radio hears, not what it
+  transmits.
 
-```
-sudo bash provision-audio-meter.sh <your-node-number>
-```
+Turn it on per hotspot: tick **"Receiver meter + RX/TX"** (Settings →
+Hotspots → edit the node, or the card's own gear-icon drawer). There's
+nothing to install on the node. The dashboard reads the same two displays
+the SimpleUSB tune menu and ASL's own web admin use
+(`susb tune menu-support b` and `v`), over the SSH login already stored
+for that hotspot. Both are display-only and change nothing on the node.
 
-This loads four Asterisk modules (already present on a stock ASL3 build,
-just not loaded by default) and installs a small, isolated dialplan file
-of its own — it never edits your existing `extensions.conf`/`modules.conf`
-content, only appends an `#include` line and a `load =>` line if they're
-not already there. Safe to re-run. Then, back in the dashboard, tick
-**"Live audio-level VU meter"** for that hotspot (Settings → Hotspots →
-edit the node, or the card's own gear-icon drawer).
+SimpleUSB nodes are supported. A USBRadio node should work too (the
+dashboard falls back to the `radio` command prefix) but hasn't been
+tested.
 
-No SSH credentials or ports to configure beyond what's already there —
-the dashboard triggers a `ChanSpy`/`AudioSocket` dialplan call over the
-same SSH login already stored for that hotspot, and tunnels the audio
-back to itself over that same connection (an SSH reverse port forward),
-so nothing new needs opening on your network or firewall.
-
-The meter updates several times a second, not just once per poll cycle,
-so it visibly tracks real signal dynamics rather than stepping between
-infrequent samples.
-
-Confirmed working live against real hardware (see CLAUDE.md for the full
-diagnostic story) — as a one-time sanity check after provisioning a new
-node, this should show at most one matched pair while the meter is
-active, and none while idle:
+To check a node by hand, run this while keyed; it should print about 10
+frames a second (and nothing while unkeyed):
 
 ```
-sudo asterisk -rx "core show channels concise" | grep dashboard-audiospy
+sudo timeout 3 asterisk -rx "susb tune menu-support b" | tr '
+' '
+' | grep -c '>'
 ```
+
+If you set up the old version of this meter with `provision-audio-meter.sh`,
+its dialplan file (`/etc/asterisk/dashboard-audiospy-<node>.conf`), the
+`#include` line for it in `extensions.conf` and the `load =>` lines it
+added to `modules.conf` are no longer used and can be removed.
 
 ## openSPOT 4 (SharkRF) nodes
 
@@ -256,7 +307,10 @@ A third node type alongside WPSD/Pi-Star and ASL3, added in v3.38 —
 Settings → Hotspots → **Node type** → "openSPOT 4 (SharkRF)". Unlike the
 other two types, an openSPOT4 is a closed embedded device with no SSH
 access at all — there's no user field to fill in, just the device's own
-admin password (the same field WPSD/ASL3 use for the SSH password).
+admin password (the same field WPSD/ASL3 use for the SSH password). If
+your device is configured with **no admin password at all** (openSPOT4
+supports this), just leave the password field blank — it's tried as a
+genuine login attempt, not skipped.
 
 Monitored over the device's own HTTP + WebSocket API rather than SSH:
 logging in gets a JWT, then a persistent WebSocket connection
@@ -396,6 +450,10 @@ below, any ASL3 hotspot's own card):
   format directly, for anyone migrating from an existing AllScan setup.
 - **AllScan link** — jumps straight to that node's own AllScan control
   panel, if it's running one, at `http://<node ip>/allscan`.
+- **ASL Node Admin link** — opens AllStarLink's own web admin
+  (asl-web-ui, ASL3 on Debian 13) at `https://<node ip>/asl-web-ui/`, if
+  it's installed. It logs in with a Linux account in the `asl-web-ui`
+  group.
 
 **Connect / Disconnect** runs `asterisk -rx "rpt cmd <node> ilink <code>
 <remotenode>"` over the same SSH connection already used for polling.

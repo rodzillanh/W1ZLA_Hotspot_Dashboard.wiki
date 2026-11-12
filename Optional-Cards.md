@@ -44,6 +44,166 @@ module of its own, just data baked into the template.
   chart before operating, don't rely on this card alone.
 - Same drag-and-drop **Card order** placement as every other extra card.
 
+## Beacons card
+![Beacons card](images/beacons-card.png)
+
+Optional dashboard card (Settings → Cards → "Show Beacons card", off by
+default) — shows which of the 18 **NCDXF/IARU International Beacon
+Project** stations is transmitting right now, on whichever of the 5
+monitored bands you select (14.100 / 18.110 / 21.150 / 24.930 / 28.200
+MHz), plus who's coming up next. No network client, no Python module,
+no setup — like Band Plan above, it's pure clock math baked into the
+template.
+
+- Every 10 seconds a beacon steps up to the next band and the next
+  station in the 18-beacon ladder starts on the vacated one — the whole
+  cycle repeats every 3 minutes, confirmed directly against
+  [ncdxf.org](https://www.ncdxf.org/beacon/index.html)'s own published
+  schedule before building this.
+- Tune the selected band and listen — whichever beacons you can actually
+  copy is a real, live, zero-cost read on propagation to that part of
+  the world right now, the same way hams have used this network for
+  decades.
+- **Tap-to-tune**: with [Rig control](#rig-control-rigctld) configured,
+  clicking a band button also tunes your radio there (CW — the only
+  mode any beacon ever transmits).
+- Beacon callsigns link to QRZ, same as every other callsign in the app.
+- Same drag-and-drop **Card order** placement as every other extra card.
+
+## Nearby Repeaters card
+![Nearby Repeaters card](images/repeaters-card.png)
+
+Optional dashboard card (Settings → Cards → "Show Nearby Repeaters card",
+off by default) — a free, no-account worldwide repeater directory from
+[hearham.com](https://hearham.com), filtered to a radius (default 50
+miles, adjustable under Settings → Integrations) around your
+`station_grid`.
+
+- **Filter chips by mode** (FM / DMR / D-STAR / Fusion / P25 / NXDN) —
+  only the modes actually present nearby get a chip, so an all-FM area
+  doesn't show three dead digital-mode buttons.
+- Each row shows **frequency, offset, and tone/code** (a CTCSS tone for
+  FM, a Color Code for DMR, a module letter for D-Star — whatever the
+  mode actually uses), plus **distance and bearing** from your station.
+- **Tap-to-tune** works for FM repeaters when
+  [Rig control](#rig-control-rigctld) is configured — DMR/D-Star/Fusion/
+  P25/NXDN aren't frequencies a conventional CAT-controlled rig can be
+  "tuned" into the way an FM repeater's input/output pair can, so those
+  show as plain text instead.
+- Callsigns link to QRZ, same as every other callsign in the app.
+- Same drag-and-drop **Card order** placement as every other extra card.
+
+## Shortwave card
+![Shortwave card](images/shortwave-card.png)
+
+Optional dashboard card (Settings → Cards → "Show Shortwave card", off by
+default) — shortwave broadcasts on the air right now, from two free public
+schedules:
+
+- [HFCC](http://www.hfcc.org/data/) — the schedule international and US
+  private broadcasters register each season (frequency, times, site, power,
+  target zones).
+- [EiBi](http://www.eibispace.de/) — Eike Bierwirth's volunteer list, which
+  adds stations HFCC misses (Radio Habana Cuba, most US private stations'
+  everyday names, pirates, time signals).
+
+What the card does:
+
+- **Likely here** (the default view) ranks everything on the air by how
+  likely you are to hear it at your `station_grid`. Each row gets a
+  **Likely / Possible / Long shot** badge; hover it for the reasons:
+  whether the broadcast is aimed at North America, transmitter power,
+  distance (including the night-time skip zone on 41 m and up), whether the
+  path is dark or daylit right now, and the [HF Conditions](#hf-conditions-card)
+  band rating. It's a prediction, not a guarantee.
+- **All on air**, **Pirates** and **Time signals** views, plus a band picker.
+  Pirates shows the usual 6850–6985 kHz frequencies and named regulars from
+  EiBi; most have no fixed schedule. Pirate rows get both AM and USB tune
+  buttons, since many pirates run USB.
+- **Tap a frequency to tune the rig** in AM when
+  [Rig control](#rig-control-rigctld) is set up. The row you're tuned to is
+  highlighted.
+- **Heard?** — tap it when you hear a station; stations you've marked rank
+  higher next time. Tap again in the same browser tab to undo.
+- **☰ Browse** opens a drawer with On air now, Coming up (the next three
+  hours) and All stations, all searchable by station, language or kHz.
+
+Both schedules download once a day into the config folder
+(`shortwave/`). A new season starts on the last Sunday of March and of
+October; until a source publishes its new season's file, the card keeps
+using the previous one and says so in the footer tooltip. Digital (DRM)
+broadcasts and utility stations (coast guard, aviation, navy, fax) are left
+out.
+
+## SSTV card
+![SSTV card](images/sstv-card.png)
+
+Optional dashboard card (Settings → Cards → "Show SSTV card", off by
+default) — a **receive-only slow-scan TV decoder** that shows the last
+picture heard on your HF rig. It needs [wfweb](https://github.com/adecarolis/wfweb)
+(the wfview web fork), because that is where the receive audio comes
+from: set its host/port under Settings → Integrations (the same fields
+the Rig Panel's power control uses).
+
+- **What it decodes**: Martin, Scottie, Robot, PD, Wraase SC2-180 and
+  Pasokon modes, found by their VIS header. The card shows the last
+  picture with its mode, when it arrived, and a Good/Fair/Weak signal
+  grade; **⚙** opens a drawer with the settings, an audio-stream test,
+  and a grid of the recent pictures (12 by default, stored on the data
+  volume).
+- **Four states**: the last image; a live partial image filling in from
+  the top while one is being received; **Standby** (the rig is in use, or
+  auto-listen is off); and empty (nothing decoded yet).
+- **Automatic listening is a separate opt-in** (⚙ drawer → "Listen for
+  SSTV when the rig is idle", off by default — merely showing the card
+  never touches your radio). Once the rig has been idle for a set time
+  (default 25 minutes: no transmitting, no frequency/mode change, no
+  dashboard rig use), it tunes to your chosen SSTV frequency and listens
+  (**14.230 MHz USB** by default; the ⚙ drawer also offers 3.845, 7.171,
+  21.340 and 28.680 MHz — the analog SSTV entries in ARRL's Considerate
+  Operator's Frequency Guide — plus a Custom entry). It needs
+  [Rig control](#rig-control-rigctld) configured for that retune.
+- **It never transmits, and it never fights you.** Turn the knob, use
+  wfweb, or tap a tune chip and it stops listening at once; the idle clock
+  restarts. **Stop** on the card puts the rig back on its previous
+  frequency and mode (if "Restore my frequency" is on). A dashboard
+  restart while it is listening resumes cleanly and still remembers where
+  the rig was.
+- **Noise never reaches the card**: every decode is checked before it is
+  shown, and pictures that are just static, blank, or that lost audio in
+  transit are discarded (counted as "rejected as noise" in the drawer). A
+  header alone is not trusted — real 14.230 MHz audio produced headers
+  that decoded to pure static. The check measures how much *picture
+  structure* survives (not pixel smoothness), so a weak, speckled but real
+  picture is kept and graded Weak/Fair instead of being thrown away.
+- **Two decoders, best result kept**: Martin 1/2 and Scottie 1/2 are also
+  decoded by a built-in noise-robust demodulator that fits the line timing
+  across the whole picture (the decoder library can lose sync on a noisy
+  signal); the more coherent of the two pictures is shown, and noisy ones
+  get a light clean-up and are marked as cleaned. Other modes use the
+  library decoder.
+- **Joining a picture in progress**: an SSTV header is sent only once, so if
+  you start listening (or tune onto a station) partway through a picture, the
+  header is gone. Every line carries a sync pulse at its mode's own period, so
+  the card identifies the mode from those alone and, for Martin 1/2 and
+  Scottie 1/2, decodes the lines it heard (labelled "from mid-picture"). Other
+  modes can't be read from the middle: the card says the start was missed and
+  waits for the next picture.
+- **When a signal is dropped**, the card says why in its footer (with the
+  partial picture and the audio to download), and the drawer always offers
+  the audio of the last signal, so a signal that should have decoded can be
+  examined instead of guessed at.
+- **Be realistic about the band**: SSTV on 14.230 is sporadic, and a
+  picture needs a signal roughly at or above the noise to be readable, so
+  the card will often say "nothing decoded yet". The **Test audio stream**
+  button checks that wfweb's audio is arriving cleanly.
+- Requires the `numpy`, `Pillow` and `sstv` packages (installed
+  automatically by a Docker rebuild or `update.sh`). `sstv` ships
+  prebuilt for x86-64 and 64-bit ARM only; on other platforms the card
+  reports that the decoder isn't available and the rest of the app is
+  unaffected.
+- Same drag-and-drop **Card order** placement as every other extra card.
+
 ## License Quiz card
 ![License Quiz card](images/license-quiz-card.png)
 
@@ -146,6 +306,9 @@ satellites, plus a live ground-track overlay on the **Live map**.
   get their own individually catalogued orbits. If nothing's currently
   tracked, or nothing's predicted visible, the section either stays
   hidden or says so plainly rather than showing an error.
+- **Pass alerts** — get a Notifications alert (and optionally a phone
+  push) before a good pass. See "Satellite passes" under "Notifications
+  card".
 
 ## Flights Overhead card
 ![Flights Overhead card](images/flights-card.png)
@@ -215,6 +378,27 @@ in your QRZ logbook are folded into this list, and a green **✓ QRZ**
 badge marks the ones QRZ has confirmed — the detail drawer shows the
 confirmation date.
 
+## Hotspot Status card
+![Hotspot Status card](images/hotspot-status-card.png)
+
+Optional dashboard card (Settings → Cards → "Show Hotspot Status card",
+off by default) — a compact, one-card-width list showing every hotspot
+in your fleet, two lines each: a status dot, name, type badge (WPSD/
+ASL3/openSPOT4), and current activity on top; digital-voice mode chips
+(or an ASL-specific linked-node/DVSwitch summary) and a temperature/
+uptime/update readout below. It's deliberately fleet-wide regardless of
+which dashboard tab a hotspot lives on (see "Second dashboard tab"
+below) — the whole point is one glance at everything, even if some of
+those hotspots are actually parked on your second tab. Clicking a row
+opens that hotspot's own settings/detail drawer, same as its full-size
+card.
+
+A **⚙ button** on the card opens its own drawer for customizing this
+card's list specifically — check a hotspot off to hide it from just this
+card (its full-size card elsewhere on the dashboard is unaffected), or
+use the ▲/▼ buttons to reorder rows within the list. This is entirely
+separate from the main dashboard's own hotspot order/visibility.
+
 ## QSO Stats card
 ![QSO Stats card](images/qso-stats-card.png)
 
@@ -223,8 +407,12 @@ by default) — a quick summary over the same logged QSOs Recent Contacts
 shows: total contacts, unique countries worked, unique grid squares
 worked (at 4-character Maidenhead precision — e.g. "FN42" — the
 standard grid-square-award granularity, not the finer 6-character
-precision some logs store), unique bands worked, and a small breakdown
-of your most-used bands. Pure client-side aggregation, no new data
+precision some logs store), unique bands worked, and a per-band mode
+breakdown — every band you've worked, ranked by contact count, each with
+its own mode split underneath (e.g. "20m — 484 total" then "FT8 411 ·
+SSB 46 · CW 27"). Scrolls if you've worked more bands than fit at once,
+so nothing's hidden. Below that, a 14-day sparkline of logging activity
+with today's bar highlighted. Pure client-side aggregation, no new data
 source or backend query.
 
 ## Top 5 Activity card
@@ -237,7 +425,7 @@ linking to QRZ (or RadioID.net if QRZ isn't configured) same as the
 Recent Contacts card. WPSD entries also show the talkgroup that callsign
 was most recently heard on (e.g. "TG 3172"); AllStarLink has no separate
 concept here, since the linked node is already baked into the callsign
-itself. Needs "Show fleet activity card" enabled too — it reads the same
+itself. Needs "Show hotspot activity card" enabled too — it reads the same
 activity log that card's chart is built from, just a different aggregate
 query (ranked totals instead of a time series).
 
@@ -250,41 +438,78 @@ rather than a periodic poll — see the Notifications card's Brandmeister
 favorite alerts above for the one place this dashboard *does* use a
 Brandmeister live connection, for a different, narrower purpose).
 
-## POTA card
-![POTA card](images/pota-card.png)
+## Spots card
+![Spots card](images/pota-card.png)
 
-Optional dashboard card (Settings → Cards → "Show POTA card", off by
-default) for Parks on the Air hunters. It's a **fixed-size card** — a
-one-line stat glance, then a ranked activator-spot list at a fixed
+Optional dashboard card (Settings → Cards → "Show Spots card", off by
+default) — despite the setting name, it's grown into a general **Spots**
+card merging four feeds: **POTA**, **SOTA**, and two opt-in live
+firehoses, **RBN** (Reverse Beacon Network CW/RTTY skimmer spots) and
+**DX cluster** (human-spotted CW/SSB/digital from a classic packet
+cluster). It's a **fixed-size card** — a
+one-line stat glance, filter chips, then a ranked spot list at a fixed
 height that scrolls — so it sits level with your other cards no matter
 what.
 
-The spot list is the same live `api.pota.app/spot/activator` feed the
-Live map's "POTA spots" overlay uses, but **ranked** rather than
-newest-first: "Smart rank" (the default) surfaces parks that are new to
-you, freshly spotted, close to you, and early in the activation (a
-low QSO count means you'll get through and the activator still needs
-contacts). Other views: **New parks only**, **Nearest**, **Freshest**,
-or by mode (CW / SSB / FT8·FT4). Each row shows the activator (linked to
-QRZ), park reference and name, frequency/band/mode, **distance and
-bearing from your grid**, location, spot comment, age, and QSO count.
+The **☰ Browse** button opens a drawer with a **Spots** tab (every spot
+from all four feeds, with search across callsign, reference and park/summit
+name, plus source, mode and sort filters that don't disturb the card's own
+list) and a **POTA Stats** tab (your hunter stats and recent hunts).
 
-A **🚩 NEW** tag marks parks you haven't worked — checked against the
-POTA references in your logged QSOs (ADIF imports now keep `POTA_REF` /
-`SIG_INFO`) plus your recent POTA hunts.
+**POTA** spots come from the same live `api.pota.app/spot/activator`
+feed the Live map's "POTA spots" overlay uses, but **ranked** rather
+than newest-first: "Smart rank" (the default) surfaces parks that are
+new to you, freshly spotted, close to you, and early in the activation
+(a low QSO count means you'll get through and the activator still needs
+contacts). Other views: **New parks only**, **Nearest**, **Freshest**,
+or by mode (CW / SSB / FT8·FT4). A **🚩 NEW** tag marks parks you
+haven't worked — checked against the POTA references in your logged
+QSOs (ADIF imports keep `POTA_REF` / `SIG_INFO`) plus your recent POTA
+hunts.
+
+**SOTA** spots share the same list and the same sort/filter controls,
+each with real distance/bearing from your station (SOTA's own feed
+carries no coordinates at all, so the app resolves each summit's
+position separately — same as the Live map's "SOTA spots" overlay).
+
+**RBN** and **DX cluster** are a different kind of feed entirely — live
+worldwide firehoses (RBN alone runs several spots *per second*), so both
+are **off by default** even once configured, each toggled per-view with
+its own filter chip. Turning either on swaps the sort dropdown for a
+**band filter** and caps the list to the most recent spots after
+deduping (the same call heard by several skimmers/spotters in one
+pileup collapses to a single row). **RBN** is fully automated (CW/RTTY
+skimmers only, no phone) — set it up under Settings → Integrations →
+Reverse Beacon Network, a single free public feed, no account needed.
+**DX cluster** connects to a real human-run packet cluster (DXSpider or
+AR-Cluster) — since these are federated (not one canonical feed like
+RBN), the host is a plain editable `host:port` field under Settings →
+Integrations → DX Cluster, defaulting to a confirmed-active node but
+changeable to any cluster you prefer. Because a DX cluster's spots come
+from real operators, it's your best source of **phone/SSB** spots —
+RBN's automated skimmers can't hear voice at all. Neither field's
+callsign is a credential; it's only used to log in to the feed.
+
+Every row (POTA, SOTA, RBN, or DX) shows the callsign (linked to QRZ, or
+a program-appropriate profile page when QRZ isn't configured), a
+reference/park/summit where applicable, frequency/band/mode, age, and
+extra per-program detail (distance/bearing, QSO count, CW speed/SNR, or
+a spotter's free-text comment).
 
 The **⚙ Stats** button (or the glance line) opens a side drawer with
 your POTA **hunter stats** — parks, QSOs, awards, endorsements — and
-your recent hunts. That needs your callsign under Settings →
+your recent hunts (SOTA/RBN have no equivalent hunter concept, so this
+stays POTA-specific). That needs your callsign under Settings →
 Integrations → Parks on the Air. It's a plain callsign, **not a login**:
 every `api.pota.app` endpoint used here is public, no account or key.
 Without a callsign the card still works — it just shows the spot list
 without stats.
 
 **Tap-to-tune:** with [Rig control](#rig-control-rigctld) configured,
-each spot's frequency becomes a button that tunes your radio to it (and
-sets the mode, optionally). A pill in the card header shows whether the
-rig server is reachable; when it isn't, the frequency is plain text.
+every spot's frequency — POTA, SOTA, RBN, or DX cluster — becomes a button that
+tunes your radio to it (and sets the mode, optionally). A pill in the
+card header shows whether the rig server is reachable; when it isn't,
+the frequency is plain text.
 
 ## HF Favorites card
 ![HF Favorites card](images/hf-favorites-card.png)
@@ -323,6 +548,8 @@ are just plain text instead of buttons.
 Optional dashboard card (Settings → Cards → "Show Rig Panel card", off
 by default) — a **read-only software front panel** for your radio, over
 the same [Rig control](#rig-control-rigctld) connection.
+When a wfweb host is set under Settings → Integrations, the card's title
+is a link that opens wfweb's web UI in a new tab.
 
 - **Frequency, mode, filter, VFO, split** (with the TX frequency when
   split's on)
@@ -369,6 +596,47 @@ gains a 7th source — one alert when the finals meter sits above your
 threshold for a sustained spell, and one when it drops back. The
 threshold (% of full scale) is under Settings → Integrations → Rig
 control. This works whether or not the Rig Panel card itself is shown.
+
+## QRZ Quick Log card
+![QRZ Quick Log card](images/qrz-quick-log-card.png)
+
+Optional dashboard card (Settings → Cards → "Show QRZ Quick Log card",
+off by default) — a fast one-QSO logger that pre-fills itself from your
+station's live state.
+
+- **Frequency, band, mode, and power** come straight from the
+  [Rig Panel](#rig-panel-card) connection (works even if that card
+  itself is hidden — enabling this one is enough)
+- **Callsign match**: your current dial frequency is cross-referenced
+  against the [Spots card](#spots-card)'s already-merged POTA, SOTA,
+  RBN, and DX cluster feeds. A match auto-fills the callsign — and for
+  a POTA/SOTA match, the Comment field with the park/summit reference
+  — with a cyan-tinted border showing it came from the match, not you.
+  This is a **best-effort heuristic, not a precise identification**:
+  FT8/FT4 share one fixed dial frequency for every simultaneous QSO on
+  that channel, so a match there narrows things down to "someone active
+  on this channel" rather than uniquely confirming who. CW/SSB/RTTY
+  operators tune to QSO-specific frequencies, so a match there is a
+  much stronger signal. Every auto-filled field stays fully editable —
+  clear or overwrite anything before you submit
+- **RST sent/received** — you type these; the placeholder switches
+  between a 3-digit RST (phone/CW) and a dB-style digital report
+  depending on the current mode
+- **📤 Log to QRZ** submits the QSO via QRZ's Logbook API, then adds it
+  to [Recent Contacts](#recent-contacts-card) immediately too — one
+  click, one write path
+- **✏ Manual** (header button, always available) switches to a fully
+  manual entry form — optional Freq/Mode/Power fields, no rig reading,
+  no spot matching — for logging a contact that never came from the rig
+  or a spot at all (a phone contact, something worked earlier, a
+  paper-log entry). Only the callsign is required. Toggle it off to
+  return to whatever the rig is reporting right now
+
+Needs [Rig control](#rig-control-rigctld) turned on AND a QRZ Logbook
+API key (Settings → Integrations → "QRZ Logbook sync" — the same key
+used for the read-only sync into Recent Contacts). Your own station
+callsign for the log (ADIF's STATION_CALLSIGN) is set in that same
+section.
 
 ## Big Ass Clock card
 ![Big Ass Clock card](images/big-clock-card.png)
@@ -446,3 +714,57 @@ data than HF Conditions: real observed spot counts from
   bucketed chart doesn't need fresher data than that, and WSPR Live's
   free API is rate-limited (20 requests/minute, non-commercial use).
 - Same drag-and-drop **Card order** placement as every other extra card.
+
+## Hotspot Health card
+![Hotspot Health card](images/hotspot-health-card.png)
+
+Optional (Settings → Cards → "Show Hotspot Health card"). Uptime,
+temperature, CPU and reboots for every hotspot, so a Pi that's slowly
+overheating or a link that keeps dropping shows up before it becomes an
+outage.
+
+- **7-day strip** — one bar per hour: green online, red offline, grey for a
+  portable hotspot that was away (away time never counts as downtime).
+- **Uptime %**, the current temperature and a 24-hour temperature line.
+  The line turns amber with "↑ N° vs last week" when a hotspot is running
+  warmer than the week before.
+- **Click a row** for its drawer: 7- or 30-day temperature and CPU charts
+  with the warm threshold drawn in, and a list of outages, reboots and
+  warm spells.
+- **Every hotspot's own drawer** (gear icon) has a *Health · 7 days*
+  section too, whether or not this card is on.
+- **Running-warm alerts** go to the Notifications card's hotspot events
+  and to Pocket Dash push. Set the threshold under Settings → Cards
+  (default 70 °C; a Raspberry Pi starts slowing itself down at 80 °C).
+
+![Hotspot Health card](images/hotspot-health-drawer.png)
+
+No extra SSH: temperature, CPU and uptime already come back with every
+poll, and one sample per hotspot is saved every 5 minutes in `health.db`
+(kept 30 days). A reboot is spotted when a hotspot's uptime goes down,
+which catches reboots too quick to ever show as offline. Temperatures
+follow your weather unit (°F or °C). openSPOT4 has no SSH, so it gets the
+online strip and, on battery units, board temperature only.
+
+## My Signal card
+![My Signal card](images/my-signal-card.png)
+
+Optional (Settings → Cards → "Show My Signal card"). Where your own signal
+is being heard right now, from [PSK Reporter](https://pskreporter.info),
+using the PSK Reporter callsign under Settings → Integrations.
+
+- **Mini map** — your station in amber, a line to every station that
+  decoded you. Hover a dot for its callsign, distance, SNR and how long
+  ago.
+- **15m / 30m / 60m** switch in the card header — instant, no extra
+  request.
+- **Band rows** — farthest station, modes heard (FT8, FT4…), how many
+  heard you and the best SNR. Tap a band to show only that band.
+- **☰ drawer** — every report sorted by distance, and **Open on the Live
+  map** (turns the map's PSK Reporter overlay on).
+
+![My Signal card](images/my-signal-drawer.png)
+
+PSK Reporter only covers digital modes, so the card says "Not heard in
+the last 30 min" after a phone-only session. It rate-limits hard, so the
+data refreshes every 10 minutes at most; the footer shows how old it is.

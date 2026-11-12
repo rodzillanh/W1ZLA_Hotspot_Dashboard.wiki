@@ -67,15 +67,19 @@ across tabs: **General** (name, theme, toolbar links), **Weather**,
 and **Version info**.
 
 - **Dashboard name** — shown in the title bar and browser tab.
-- **Light/dark mode** — a toggle switch; the whole UI (dashboard, setup
-  page, map) reflows to the new theme.
-- **Toolbar links** — a row of buttons under the title (e.g. links to
-  Brandmeister, QRZ, your reflector dashboard, APRS.fi). Add, remove, and
-  drag to reorder from the Settings page. A "Show toolbar links" toggle
-  (General tab) hides the whole row if you'd rather not show it; the ⚙
-  Settings link itself always stays visible either way.
+- **Light/dark mode** — a toggle button on the tab row (Dashboard / Live
+  map), top right; the whole UI (dashboard, setup page, map) reflows to
+  the new theme.
+- **⚙ Settings** — also lives on that same tab row, top right, next to
+  the theme toggle.
+- **Toolbar links** — an optional row of buttons under the title (e.g.
+  links to Brandmeister, QRZ, your reflector dashboard, APRS.fi). Add,
+  remove, and drag to reorder from the Settings page. This row only
+  appears at all once you have at least one link configured — a "Show
+  toolbar links" toggle (General tab) hides it even with links
+  configured, if you'd rather not show it.
 - **Card order** — drag hotspot cards into whatever order you want them
-  to appear on the dashboard (Cards tab). If the Fleet activity, ASL
+  to appear on the dashboard (Cards tab). If the Hotspot Activity, ASL
   Favorites & Control, HF Conditions, Band Plan, License Quiz, Band
   Activity, Big Ass Clock, Notifications (APRS Messages + HamAlert),
   Satellites, or Flights Overhead card is enabled, it appears in the same drag list and can be moved to
@@ -84,11 +88,20 @@ and **Version info**.
   too, one per camera.
   Adding/editing/deleting a hotspot itself is a separate list on the
   Hotspots tab — Card order is just for arranging what's already there.
+- **A second dashboard page** — drag any hotspot or card into the second
+  column of the Card order board to split a crowded fleet across two
+  tabs instead of one long scroll. The second tab only appears once
+  something is actually assigned to it, and its name is editable
+  (defaults to "Dashboard 2"). Two cards, **Big Ass Clock** and
+  **Notifications**, are the exception to "lives on exactly one page" —
+  right below the Card order board, "Multi-page cards" gives each of
+  them independent on/off switches per page, so either can show on
+  Dashboard 1, Dashboard 2, or both at once.
 - **Weather** — its own tab on the Settings page: a location field
   (city name, zip, or "City, ST" — blank hides the weather card) and a
   °F/°C toggle for the displayed temperature unit.
-- **Fleet activity card** — off by default (General tab toggle). Adds a
-  small SQLite-backed log of completed transmissions; see "Fleet activity"
+- **Hotspot Activity card** — off by default (General tab toggle). Adds a
+  small SQLite-backed log of completed transmissions; see "Hotspot activity"
   below.
 - **Per-hotspot latitude/longitude** — optional, set on the Hotspots tab's
   add/edit form. Plots that hotspot on the Live map (see "Live map" below).
@@ -111,6 +124,31 @@ and **Version info**.
   below.
 - **ASL favorites & control card** — off by default (General tab toggle);
   see "ASL Favorites & Control" below.
+
+## Worked Before badges
+![Worked Before badges](images/worked-before.png)
+
+A small tag next to any callsign you've already logged (ADIF imports,
+WSJT-X, QRZ Logbook sync and QRZ Quick Log all count):
+
+- **3×** — worked 3 times, not confirmed.
+- **5× ✓** (green) — worked, and confirmed on QRZ.
+- **new band** (amber) — you've worked them, but never on the band
+  they're on now. Only where a band is known (Spots, Quick Log).
+- No badge — never worked.
+
+They show on hotspot cards (plus a "Last QSO" line under an active
+caller), the Spots card and its Browse drawer, Top 5 Activity, Recent
+Contacts (from the second QSO with a station), Notifications, QRZ Quick
+Log and Pocket Dash. Click one for the bands you've worked that station on
+(green = confirmed there) and your last few QSOs; click a QSO for its
+details. On the Spots card, a worked station on a new band ranks higher in
+Smart rank.
+
+Callsigns match on the base call, so EA8/W1ABC, W1ABC/P and W1ABC-9 all
+count as W1ABC, and any mode counts (a DMR caller you worked on 20 m FT8
+still gets the badge). Turn them off under Settings → Cards → "Show Worked
+Before badges".
 
 ## Transmission timer
 
@@ -242,13 +280,13 @@ appear as pins — the QRZ subscription caveat above applies here too.
   polling, so this is cached 10 minutes server-side regardless of how
   long the checkbox has been on.
 
-## Fleet activity
-![Fleet activity](images/fleet-activity-card.png)
+## Hotspot activity
+![Hotspot activity](images/fleet-activity-card.png)
 
-Optional — off by default (Settings → Cards → "Show fleet activity
+Optional — off by default (Settings → Cards → "Show hotspot activity
 card"), since it adds a small SQLite log (`activity.db` in the appdata
 folder alongside `hotspots.json`) and a write on every completed
-transmission. Once enabled, a "Fleet activity" card appears on the
+transmission. Once enabled, a "Hotspot Activity" card appears on the
 dashboard showing:
 
 - **Online** — hotspots currently online vs. total configured.
@@ -266,7 +304,7 @@ By default the card appears first, before any hotspot cards. Its position
 is part of the same drag-and-drop **Card order** list as the hotspot cards
 (Settings → Hotspots) — drag it anywhere in that list to move it.
 
-**Time span** — Settings → Cards → "Fleet activity time span" — 3, 6, 12
+**Time span** — Settings → Cards → "Hotspot activity time span" — 3, 6, 12
 (default), 24, or 48 hours. The chart's bucket width scales with the
 selected span (5 to 60 minutes) so it always renders roughly the same
 number of points rather than getting denser or sparser as the span changes.
@@ -290,6 +328,31 @@ a *newly started* one instead — Analog_Bridge's log doesn't have a
 confirmed end-of-transmission line to detect completion from, so this is
 a deliberate, disclosed difference in what's being counted for this mode
 specifically, not a bug.
+
+### Activity patterns
+![Hotspot activity](images/activity-patterns.png)
+
+The card's **▦ Patterns** button opens a heatmap of *when* your hotspots
+are busy: days of the week down the side, hours across, each square the
+average talk time (or number of transmissions) in that hour per week.
+
+- **Controls** — one hotspot or all of them, talk time or transmissions,
+  the last 4 or 12 weeks, your local time or UTC. Hover a square for its
+  exact value.
+- **Busiest hour, busiest day and quiet stretch** are worked out from
+  what's shown.
+- **Regular nets** — an hour that's at least twice as busy as the same
+  hour on other days, in at least 3 of every 4 weeks, gets an amber
+  outline and a row with its talkgroup and hotspot. **📅 Add to calendar**
+  downloads a weekly repeating calendar event (with a 15-minute reminder)
+  that any phone or desktop calendar can import. Nets only show once
+  there are 4 weeks of history.
+- **History** — a compact hourly summary kept for 90 days, collected
+  while the Hotspot Activity card is on. It starts from the day you
+  update (seeded with the last two days of the regular log), so the
+  drawer says how long it has been collecting.
+- **Pocket Dash** shows the same data one day at a time (Activity tab →
+  Activity patterns).
 
 ## Talkgroup / reflector display
 

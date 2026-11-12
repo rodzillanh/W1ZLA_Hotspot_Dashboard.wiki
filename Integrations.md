@@ -258,11 +258,11 @@ a proper APRS message.
 
 ## Notifications card
 
-Optional dashboard card (Settings → Cards) that merges up to six
+Optional dashboard card (Settings → Cards) that merges up to eight
 independent message/alert sources into one scrollable, time-sorted list —
 appears as soon as *any* is enabled, and each remains its own separate
 on/off toggle underneath. Position it anywhere in the same drag-and-drop
-**Card order** list (Settings → Hotspots), same as Fleet Activity/ASL
+**Card order** list (Settings → Hotspots), same as Hotspot Activity/ASL
 Favorites/Camera cards. Each enabled source shows as one pill in the card
 header (with a connection dot for sources that have a real connection to
 show) — click a pill to isolate that source's rows, click it again to go
@@ -299,6 +299,41 @@ text messages addressed to you.
 - This is a separate, independent on/off toggle from APRS favorite
   alerts — you can run either one alone, or both, sharing the one
   callsign setting.
+- **Catches up on messages you missed** — APRS-IS has no history, so a
+  message sent while the dashboard was restarting or disconnected would
+  normally be lost. When the listener reconnects after more than a
+  minute, it asks aprs.fi for messages sent to your callsign during the
+  gap and adds any it missed, under a divider ("Dashboard offline 2h 14m ·
+  caught up 3 from aprs.fi"). Needs your aprs.fi API key (Settings →
+  Integrations → APRS.fi live position, where the "Catch up on missed
+  APRS messages" switch and the last result live). aprs.fi returns at
+  most the 10 newest messages per callsign, so after a long outage the
+  divider warns that older ones may be missing, and caught-up messages
+  can't be acked (aprs.fi doesn't pass on the sender's message number).
+  It checks your callsign, your base call, and every SSID you've received
+  messages on — aprs.fi needs exact callsigns — at most once every 5
+  minutes.
+- **Send from the card** — the **✉ Send** button (desktop and Pocket
+  Dash) opens a composer with three modes:
+  - **Message** — a normal APRS message to any callsign.
+  - **Text a phone** — through NA7Q's APRS SMS gateway (addressed to
+    `SMS` as `@<number> message`). Save contacts by name; the phone
+    number has to be opted in once at
+    [aprs.wiki/SMS](https://aprs.wiki/SMS/) (carrier rules), and it
+    covers the US, Canada, Puerto Rico, Australia and the UK only.
+    Replies arrive from `SMS` and show under the contact's name with a
+    Reply link. (The older SMSGTE gateway is no longer running.)
+  - **Weather** — asks [WXBOT](https://sites.google.com/site/ki6wjp/wxbot)
+    for a forecast: a grid square, zip, City,ST, callsign or airport
+    code (blank uses your station grid), a day, and brief/full/current.
+    The forecast comes back as a message.
+
+  What you send shows in the list as "You →" rows with their status
+  (waiting / acked / no ack after 3 tries), retried every 30 seconds
+  until acked the way APRS radios do. Sending transmits under your
+  callsign, so it uses the same trusted-network check as ASL connect
+  and rig tuning (plus the Pocket Dash PIN, and a confirm tap on the
+  phone). Replies only show up while APRS Messages is on.
 
 **HamAlert** (Settings → Cards → "Show HamAlert card", off by default) —
 shows your own personal [HamAlert](https://hamalert.org) alert matches
@@ -321,7 +356,10 @@ the specific trigger comment that matched (e.g. "New DXCC needed").
 Notifications", off by default) — no new connection or credentials at
 all: this dashboard already tracks when a hotspot goes offline (for the
 red "OFFLINE" badge on its card) and comes back; this setting just also
-surfaces that exact moment as a notification.
+surfaces that exact moment as a notification. It also carries **running
+warm** / **cooled down** events: a hotspot at or above the warm threshold
+(Settings → Cards, default 70 °C) for two samples in a row (10 minutes),
+and again once it's back 3 °C below it. See "Hotspot Health card" below.
 
 **Solar alerts** (Settings → Cards → "Geomagnetic storm alerts in
 Notifications", off by default) — also no new connection: the HF
@@ -346,6 +384,26 @@ contact in your logbook gets confirmed on QRZ. Needs a QRZ Logbook API
 key (Settings → Integrations → "QRZ Logbook sync"); the same setting also
 syncs your logged contacts into the Recent Contacts card and marks the
 confirmed ones there with a ✓ badge. See "QRZ Logbook sync" above.
+
+**Satellite passes** (Settings → Cards → "Satellite passes in
+Notifications", off by default) — one alert per pass, shortly before a
+tracked satellite rises: "AO-91 rises in 10 min · Max 42° · NW → SE ·
+AOS 20:37 · down 145.960 FM / up 435.250". Click it to see the satellite
+on the Live map. Options are under Settings → Cards → Card extras →
+Tracked satellites:
+
+- **Alert me** 5, 10 (default), 15 or 30 minutes before it rises.
+- **Only passes higher than** 10°, 20°, 30° (default), 45° or 60°.
+- **Alert** checkbox on each tracked satellite (all on by default).
+- **Quiet hours** — no alerts between 23:00 and 06:00 by default, on the
+  card or the phone. They use your browser's time zone, saved when you
+  click Save tracked satellites.
+- **Also send to Pocket Dash** — a push notification on phones that have
+  alerts turned on.
+
+Needs your station grid square (Settings → Cards → Show / hide). A pass is
+never alerted twice, even across a restart, and a pass skipped during
+quiet hours doesn't fire late.
 
 All enabled sources share one connection-status readout in the card
 header (Connected / Connecting / Reconnecting per source, where the

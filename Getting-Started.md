@@ -7,7 +7,10 @@ app.py          Flask routes only
 config.py       all the tunables (timeouts, thresholds, regex patterns)
 models.py       HotspotStatus dataclass — the shape of each dashboard card
 storage.py      load/save hotspots.json and settings.json
-storage_activity.py  SQLite log for the optional Fleet activity card
+storage_activity.py  SQLite log for the optional Hotspot Activity card (+ the 90-day heatmap rollup)
+health_history.py    5-minute uptime/temperature/CPU samples for Hotspot Health (30 days)
+worked.py       Worked Before index: every callsign in your logbook, for the badges
+sat_alerts.py   satellite pass alerts for the Notifications card and phone push
 monitor.py      FleetMonitor: SSH polling + MMDVM log parsing (WPSD) / rpt xnode parsing (ASL3)
 openspot.py     openSPOT4 (SharkRF): persistent WebSocket client, one per configured device
 qrz.py          optional QRZ.com lookup for the active caller's name/city/state/photo/coords
